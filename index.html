@@ -2,7 +2,7 @@
 <style>*{box-sizing:border-box;margin:0}body{font:18px system-ui,sans-serif;background:#fff8e6;color:#2b2118;padding:12px;max-width:520px;margin:auto}
 h1{font-size:24px;margin-bottom:10px}.r{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #eadcb8;border-radius:16px;padding:10px;margin-bottom:8px}
 .r span{flex:1}.r i{font-style:normal;font-size:30px;display:block}button{font:inherit;font-weight:800;font-size:24px;min-width:52px;min-height:52px;border:2px solid #eadcb8;border-radius:14px;background:#fff;color:#2b2118}
-.big{width:100%;background:#1d8a4a;color:#fff;margin-top:8px}.t{font-size:40px;font-weight:800;text-align:center}.card{margin-bottom:8px}.card .r{margin:0}small{display:block;font-size:14px;color:#776655}[data-a=ing]{cursor:pointer}.ing{display:flex;flex-wrap:wrap;gap:6px;padding:8px 4px}.ing em{font-style:normal;background:#fff;border:2px solid #f2b705;border-radius:99px;padding:6px 12px}.ing .chip{font-size:18px;font-weight:400;min-width:0;min-height:44px;border-color:#f2b705;border-radius:99px;padding:6px 12px}.ing .chip.no{background:#c4372b;border-color:#c4372b;color:#fff}h2{font-size:20px;margin:12px 0 8px}p{margin:8px 4px 0;font-size:15px}svg{display:block;width:100%;height:auto;background:#fff}</style></head><body><main id="v"></main>
+.big{width:100%;background:#1d8a4a;color:#fff;margin-top:8px}.t{font-size:40px;font-weight:800;text-align:center}.card{margin-bottom:8px}.card .r{margin:0}small{display:block;font-size:14px;color:#776655}[data-a=ing]{cursor:pointer}.ing{display:flex;flex-wrap:wrap;gap:6px;padding:8px 4px}.ing em{font-style:normal;background:#fff;border:2px solid #f2b705;border-radius:99px;padding:6px 12px}.ing .chip{font-size:18px;font-weight:400;min-width:0;min-height:44px;border-color:#f2b705;border-radius:99px;padding:6px 12px}.ing .chip.no{background:#c4372b;border-color:#c4372b;color:#fff}h2{font-size:20px;margin:12px 0 8px}p{margin:8px 4px 0;font-size:15px}input{font:inherit;width:100%;padding:10px;border:2px solid #eadcb8;border-radius:12px;margin-top:4px}svg{display:block;width:100%;height:auto;background:#fff}</style></head><body><main id="v"></main>
 <script>//---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
@@ -2313,7 +2313,7 @@ const ING={
 };
 // ====================================
 const ingredientes=n=>{const t=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const k=Object.keys(ING).find(k=>t.startsWith(k));return k?ING[k]:null};
-let menu=[],cart=[],done=false,open={},off={};
+let menu=[],cart=[],done=false,open={},off={},nom='';
 function load(){try{const h=location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/');
  menu=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h),c=>c.charCodeAt(0))))}catch(e){menu=[]}cart=[];done=false;open={};off={};render()}
 const limpio=x=>x.slice(x.indexOf(' ')+1);
@@ -2324,12 +2324,13 @@ function resumen(){return lineas().map(l=>`<div class="r"><span>${l.q} × ${esc(
 function render(){
  if(!menu.length){v.innerHTML='<h1>Escanea el QR del menú en el puesto 🌽</h1>';return}
  const tot=cart.reduce((t,u)=>t+prod(u.id)[3],0);
- if(done){const q=qrcode(0,'M');q.addData('ESQ1:'+lineas().map(l=>l.id+'='+l.q+(l.sin.length?'~'+l.sin.map(encodeURIComponent).join(','):'')).join(';')+'#'+tot);q.make();
-  v.innerHTML='<h1>Muestra este código para pagar 👇</h1>'+q.createSvgTag({cellSize:6,margin:24,scalable:true})+resumen()+`<div class="t">$${tot}</div><button class="big" data-a="edit">Cambiar pedido</button>`;return}
+ if(done){const q=qrcode(0,'M');q.addData('ESQ1:'+lineas().map(l=>l.id+'='+l.q+(l.sin.length?'~'+l.sin.map(encodeURIComponent).join(','):'')).join(';')+'#'+tot+(nom.trim()?'#'+encodeURIComponent(nom.trim().slice(0,30)):''));q.make();
+  v.innerHTML='<h1>Muestra este código para pagar 👇</h1>'+q.createSvgTag({cellSize:6,margin:24,scalable:true})+(nom.trim()?`<h2>👤 ${esc(nom)}</h2>`:'')+resumen()+`<div class="t">$${tot}</div><button class="big" data-a="edit">Cambiar pedido</button>`;return}
  v.innerHTML='<h1>¿Qué se te antoja? 🌽</h1>'+menu.map((p,i)=>{const g=ingredientes(p[2]),sin=off[p[0]]||[],n=cart.filter(u=>u.id===p[0]).length;
   return`<div class="card"><div class="r"><span ${g?`data-a="ing" data-i="${i}" role="button" tabindex="0" aria-expanded="${!!open[p[0]]}"`:''}><i>${esc(p[1])}</i>${esc(p[2])} <b>$${+p[3]}</b>${g?`<small>${open[p[0]]?'▲ Ocultar':'▼ Ingredientes'}</small>`:''}</span><button data-a="-" data-i="${i}">−</button><b>${n}</b><button data-a="+" data-i="${i}">+</button></div>`+
   (g&&open[p[0]]?`<p>Toca lo que <b>no</b> quieras y luego <b>+</b></p><div class="ing">${g.map((x,k)=>{const no=sin.includes(limpio(x));return k?`<button class="chip${no?' no':''}" data-a="t" data-i="${i}" data-k="${k}" aria-pressed="${no}">${no?'🚫 Sin ':''}${esc(x)}</button>`:`<em>${esc(x)}</em>`}).join('')}</div>`:'')+'</div>'}).join('')+
-  (cart.length?'<h2>Tu pedido</h2>'+resumen():'')+`<div class="t">$${tot}</div>`+(cart.length?'<button class="big" data-a="ok">Crear mi pedido</button>':'')}
+  (cart.length?'<h2>Tu pedido</h2>'+resumen():'')+`<div class="t">$${tot}</div>`+(cart.length?`<label for="nom">👤 Tu nombre</label><input id="nom" maxlength="30" value="${esc(nom)}">`+'<button class="big" data-a="ok">Crear mi pedido</button>':'')}
+v.oninput=e=>{if(e.target.id=='nom')nom=e.target.value};
 v.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,p=menu[b.dataset.i],id=p&&p[0];
  if(a=='ing')open[id]=!open[id];
  else if(a=='t'){const x=limpio(ingredientes(p[2])[b.dataset.k]),s=off[id]||[];off[id]=s.includes(x)?s.filter(y=>y!==x):[...s,x]}
